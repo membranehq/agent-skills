@@ -1,0 +1,24 @@
+{
+  "name": "membrane",
+  "displayName": "Membrane",
+  "version": "0.1.15754",
+  "description": "Membrane runs a company's operations with AI agents and a named human operator. This plugin connects Claude to your Membrane workspaces, so Claude can show what waits on you, answer your questions about your business, and hand a problem to Membrane.",
+  "author": {
+    "name": "Membrane",
+    "url": "https://membrane.agency"
+  },
+  "homepage": "https://membrane.agency",
+  "repository": "https://github.com/membranehq/agent-skills",
+  "license": "MIT",
+  "keywords": [
+    "membrane",
+    "operations",
+    "ecommerce",
+    "amazon"
+  ],
+  "icon": "./assets/icon.png",
+  "documentationUrl": "https://membrane.agency/docs",
+  "supportUrl": "https://membrane.agency/support",
+  "privacyPolicyUrl": "https://membrane.agency/privacy",
+  "termsOfServiceUrl": "https://membrane.agency/terms"
+}
