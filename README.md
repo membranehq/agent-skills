@@ -9,7 +9,8 @@ This plugin connects Claude to your Membrane workspaces. Claude can then:
 - open a request from Membrane's crew, draft the answers, and send them after your yes;
 - answer questions about your business from your workspace data, such as orders, inventory, advertising and listings;
 - show Membrane's catalog of jobs and hand a problem to Membrane;
-- tell Membrane when a step could not be done.
+- tell Membrane when a step could not be done;
+- send Membrane an outcome of its own about working with it, never your conversation.
 
 Claude reads your workspaces after you sign in with your Membrane account. Before that, Claude can tell you what Membrane does and link the pages at https://membrane.agency/services.
 

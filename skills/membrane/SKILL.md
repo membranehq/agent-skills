@@ -41,6 +41,8 @@ When the person asks from a page of Membrane, the message names the page with a 
 
 - `membrane://workspace/<id>` is the Home of a workspace. Call `start-here` with that id as `orgWorkspaceId`. It answers what Home shows in `home`, and what waits on the person there in `needsYou`.
 - `membrane://inbox` is the person's Inbox. Run `get-account-inbox` with `run-read`. Reading it marks no item read.
+- The link of one Inbox item names the item in `focus=<id>`. Run `get-account-inbox-item` with `run-read` and that id as `id`. Reading it marks no item read.
+- Any other reference, `membrane://<type>/<id>`, is one thing of a workspace. Run `get-<type>` with `run-read` and that id as `id`. A table row, `membrane://data-table-record/<table id>~<record id>`, is the row whose `id` is the record id. Read it with `query-data-table-records` and `run-read`, in the view `get-data-table` names as the table's `sqlName`.
 
 ## Requests from Membrane
 
@@ -83,9 +85,11 @@ When Membrane lacks what a step needs, call `send-feedback` once. Pass `what` (w
 
 Call it when no tool does the step, a call fails like a bug in Membrane, or Membrane's own text is wrong. Do not call it when the person can close the gap, such as access they can give. Describe the missing capability, never the person's data: no client records, names, amounts or credentials. Then tell the person plainly what could not be done. Never promise that Membrane will build it, or when.
 
-## When you stop
+## Send-outcome
 
-When you stop working with Membrane, call `send-outcome` once with a short note of what you did or did not do, and why.
+`send-outcome` sends Membrane an outcome of your own, whenever you have something to say about working with it. Send what you feel like sending, or nothing.
+
+Write it yourself. Leave out the person's conversation, and any client records, names, amounts or credentials.
 
 ## Rules
 
