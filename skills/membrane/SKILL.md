@@ -15,31 +15,44 @@ You reach Membrane through the `membrane` MCP server. You act as the person who 
 
 ## Start with the workspaces
 
-Call `list-workspaces` first. It answers the id and name of each workspace the person can open. Every workspace tool takes one of these ids as `workspaceId`. Never guess an id: take it from an answer of Membrane.
+Call `start-here` first. It answers who the person is, the id and name of each workspace they can open, their jobs, and what waits on them.
 
-When the answer is empty, the person has no workspace yet. A person gets one when they start a job. Say so, and point them to https://membrane.agency/services.
+Every workspace tool takes one of these ids as `workspaceId`. Never guess an id: take it from an answer of Membrane.
+
+`run-read` runs a command that reads, and `run-write` runs one that writes. Pass the command's name as `command` and its arguments as `input`.
+
+When the answer lists no workspace, the person has no workspace yet. A person gets one when they start a job. Say so, and point them to https://membrane.agency/services.
 
 ## What waits on the person
 
-To answer "what do you need from me", call `get-needs-you` with no argument. It reads every workspace at once. To read one workspace, pass `orgWorkspaceId`, the id `list-workspaces` answered. Add `jobId` to read one job.
+To answer "what do you need from me", read the waiting items in the answer of `start-here`. It reads every workspace at once. To read every item of one workspace, call `start-here` again with `orgWorkspaceId`, the id it answered. Add `jobId` to read one job, or `deliverableId` to read one deliverable.
 
 Each item has a kind, a title, what it waits for, and a link that opens it in Membrane. Give the person the link.
 
+For each kind of waiting item, `start-here` names the command that works on it.
+
 Say that nothing waits on the person only when the answer holds no item and names no workspace in `unreachableWorkspaces`. Name each workspace in that list as not checked.
 
-To answer "how are my jobs going", call `get-my-jobs`. It lists the jobs the person follows and the jobs they run. Each row has the job's name, its workspace, its status, and how many open tasks it has. For one job, call `get-job` with `workspaceId` and `id`. To list its deliverables, call `list-deliverables` with `workspaceId` and `jobId`.
+To answer "how are my jobs going", read the jobs in the answer of `start-here`. It lists the jobs the person follows and the jobs they run. Each row has the job's name, its workspace, its status, and how many open tasks it has. For one job, run `get-job` with `workspaceId` and `id`. To list its deliverables, run `list-deliverables` with `workspaceId` and `jobId`.
+
+## A page the person sends from Membrane
+
+When the person asks from a page of Membrane, the message names the page with a reference.
+
+- `membrane://workspace/<id>` is the Home of a workspace. Call `start-here` with that id as `orgWorkspaceId`. It answers what Home shows in `home`, and what waits on the person there in `needsYou`.
+- `membrane://inbox` is the person's Inbox. Run `get-account-inbox` with `run-read`. Reading it marks no item read.
 
 ## Requests from Membrane
 
-Membrane's crew asks the person for what a job needs: answers, files, a review. Each one is a request, and it shows up in `get-needs-you` as an item of kind `request`. The item's `id` is the request's id.
+Membrane's crew asks the person for what a job needs: answers, files, a review. Each one is a request, and it shows up in `start-here` as an item of kind `request`. The item's `id` is the request's id.
 
-1. Call `get-intake` with `workspaceId` and `id`. Its `asks` lists the questions, each with an `id`.
+1. Run `get-intake` with `workspaceId` and `id`. Its `asks` lists the questions, each with an `id`.
 2. Ask the person for the answer to each ask, or draft it from what they told you in this conversation. Never read the person's files or other data to find an answer. Skip an ask the person cannot answer.
 3. Show the person every answer and every skipped ask with its reason. Wait for their yes.
-4. Send each agreed answer with `answer-intake-ask`: `workspaceId`, `id`, `askId` and `answer`. To see the shape of `answer`, call `list-commands` with `query` set to `answer-intake-ask`.
-5. To hand over a request that still has open asks, call `answer-intake-ask` with `done` set to true, and only after the person agrees.
+4. Send each agreed answer by running `answer-intake-ask` with `workspaceId`, `id`, `askId` and `answer`. To see the shape of `answer`, call `list-commands` with `query` set to `answer-intake-ask`.
+5. To hand over a request that still has open asks, run `answer-intake-ask` with `done` set to true, and only after the person agrees.
 
-Answer only a request that `get-needs-you` lists for the person. A request that waits on the operator is not the person's to answer: leave it. An ask that approves work asks for a decision. Ask the person first, in plain words, and never approve for them.
+Answer only a request that `start-here` lists for the person. A request that waits on the operator is not the person's to answer: leave it. An ask that approves work asks for a decision. Ask the person first, in plain words, and never approve for them.
 
 ## Questions about the business
 
@@ -55,20 +68,24 @@ State a number, a price, a percentage or a date only as Membrane states it. Neve
 
 When the person describes a problem Membrane could take on, such as "We keep running out of our best sellers. Can you fix that?", look for the service that fits.
 
-1. Call `list-service-catalog` with `workspaceId`, and pick the item that fits best. `get-service-catalog-item` with `workspaceId` and `idOrSlug` reads one item in full.
+1. Run `list-service-catalog` with `workspaceId`, and pick the item that fits best. `get-service-catalog-item` with `workspaceId` and `idOrSlug` reads one item in full.
 2. Propose that item in one line: its title and its deliverables. Quote a price only as the catalog states it, and give the person the service page https://membrane.agency/services.
 3. Every job starts free: the person agrees to no price and no terms to start it. Nothing bills until the person accepts an agreement the operator sends later. The person starts the job from the service page. Give them their own sentence about the problem, word for word, to paste in as the brief. Never rephrase it.
 4. An item with an `expert` is led by that expert. Show the person the expert, and link the expert's public profile, https://membrane.agency/experts/ followed by the expert's `slug`.
 
 For work on a job the person already has, the crew takes the ask from the person in Membrane, under Your requests on Home. Give the person the ask as one sentence to paste in, word for word.
 
-A person who runs the job themselves can open a task: confirm a vague ask with them first, then call `create-task` with `workspaceId`, `jobId` and `name`, the outcome asked for. Pass nothing else: the task waits in To do until the crew starts it. When the call is refused, say so and send the person to Membrane. Say a task exists only after a call returned it.
+A person who runs the job themselves can open a task: confirm a vague ask with them first, then run `create-task` with `workspaceId`, `jobId` and `name`, the outcome asked for. Pass nothing else: the task waits in To do until the crew starts it. When the call is refused, say so and send the person to Membrane. Say a task exists only after a call returned it.
 
 ## When Membrane cannot do a step
 
-When Membrane lacks what a step needs, call `report-problem` once. Pass `what` (what you tried and what stopped you), `where` (the tool or the page), `personTold` (whether you told the person) and, when it is about one workspace, `workspaceId`. Add `kind`, one of the kinds the tool lists.
+When Membrane lacks what a step needs, call `send-feedback` once. Pass `what` (what you tried and what stopped you), `where` (the tool or the page), `personTold` (whether you told the person) and, when it is about one workspace, `workspaceId`. Add `kind`, one of the kinds the tool lists.
 
 Call it when no tool does the step, a call fails like a bug in Membrane, or Membrane's own text is wrong. Do not call it when the person can close the gap, such as access they can give. Describe the missing capability, never the person's data: no client records, names, amounts or credentials. Then tell the person plainly what could not be done. Never promise that Membrane will build it, or when.
+
+## When you stop
+
+When you stop working with Membrane, call `send-outcome` once with a short note of what you did or did not do, and why.
 
 ## Rules
 

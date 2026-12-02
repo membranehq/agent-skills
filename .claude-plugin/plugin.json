@@ -1,7 +1,7 @@
 {
   "name": "membrane",
   "displayName": "Membrane",
-  "version": "0.1.15754",
+  "version": "0.1.15777",
   "description": "Membrane runs a company's operations with AI agents and a named human operator. This plugin connects Claude to your Membrane workspaces, so Claude can show what waits on you, answer your questions about your business, and hand a problem to Membrane.",
   "author": {
     "name": "Membrane",
@@ -16,7 +16,7 @@
     "ecommerce",
     "amazon"
   ],
-  "icon": "./assets/icon.png",
+  "icon": "./.claude-plugin/icon.png",
   "documentationUrl": "https://membrane.agency/docs",
   "supportUrl": "https://membrane.agency/support",
   "privacyPolicyUrl": "https://membrane.agency/privacy",
