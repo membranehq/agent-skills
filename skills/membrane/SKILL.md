@@ -11,7 +11,7 @@ There is a right way to run your operations. Membrane finds it and runs it. AI a
 
 On Amazon, Membrane is a registered Amazon solution provider with a published Selling Partner app. The Amazon service and its prices are at https://membrane.agency/amazon.
 
-Nine sub-jobs cover an Amazon account. A company buys the whole service or one sub-job at a time, and each sub-job is priced by its own deliverables. Read the prices on the service page rather than quoting a number from memory.
+The Amazon service is sold as a whole or one sub-job at a time, and each sub-job is priced by its own deliverables. Read the prices on the service page rather than quoting a number from memory.
 
 Membrane works inside a grant the seller gives in Seller Central. Under that grant the work covers catalog and listings, inventory and FBA, advertising and promotions, reports and account health, Seller Support cases and experiments, and buyer messages. The seller chooses what the grant covers and ends it in Seller Central whenever they want. Anything irreversible waits for the seller's approval.
 
@@ -37,9 +37,9 @@ Membrane gives each signed-in person the agent guides their role may read. The s
 
 `membrane connect <key>` starts the sign-in to a provider, and `membrane connections` lists what this computer is connected to.
 
-What stays here: the Membrane sign-in, in `~/.membrane/sign-in.json`; the cached guides, in `~/.membrane/guides/`; the workspace of a joined handoff, in `~/.membrane/handoff.json`; and each provider's access token and refresh token, in `~/.membrane/connections/`. Never read or print `sign-in.json` or a connection file.
+What stays here: the Membrane sign-in, in `~/.membrane/sign-in.json`; the cached guides, in `~/.membrane/guides/`; and each provider's access token and refresh token, in `~/.membrane/connections/`. Never read or print `sign-in.json` or a connection file.
 
-What leaves, to `api.membrane.agency`: the Membrane sign-in, the refresh of its token, the list and text of the person's guides, the list of the person's commands, and each command your agent runs with `membrane run` or `membrane handoff`, with its input.
+What leaves, to `api.membrane.agency`: the Membrane sign-in, the refresh of its token, the list and text of the person's guides, the list of the person's commands, and each command your agent runs with `membrane run`, with its input.
 
 What leaves, to `auth.membrane.agency`: a provider sign-in, so the provider's client secret never sits on this computer; the refresh of an expired provider token; a version check once a day that sends the plugin version and nothing else; and a read of Membrane's public jobs catalog when `membrane catalog` runs, which sends nothing. Membrane counts how many installs make the version check each day and keeps no address.
 
@@ -47,25 +47,27 @@ The scripts upload nothing else.
 
 ## Membrane commands
 
-`membrane commands [filter]` lists the commands this sign-in may run: each command's name, scope, route, and the first sentence of what it does. The filter keeps the names that hold it, such as `membrane commands intake`. `membrane run <command> --schema` prints the input a command takes, as JSON Schema. `membrane run <command> --input '<json>'` runs the command and prints Membrane's answer as JSON. `--input-file <path>` reads the input from a file, and `--stdin` reads it from stdin.
+`membrane commands [filter]` lists the commands this sign-in may run: each command's name, scope, route, and the first sentence of what it does. The filter matches names first, then descriptions, ignoring case. If it finds no command, the word may be workspace data; try `membrane search <filter> --workspace <id>` from `membrane whoami`. `membrane run <command> --schema` prints the input a command takes, as JSON Schema. `membrane run <command> --input '<json>'` runs the command and prints Membrane's answer as JSON. `--input-file <path>` reads the input from a file, and `--stdin` reads it from stdin.
 
-Through these commands you read and answer the person's requests, search their knowledge, query their data tables, and use their connections and actions. Run `membrane guide overview` first: it describes Membrane's entities and how they fit together.
+Through these commands you read and answer the person's requests, search their knowledge, query their data tables, and use their connections and actions. Before the first `membrane run` of a session, read `membrane guide client`, if you have not: it names the command that shows what waits on the person, and says how to answer a request, connect an app and ask for work on a job.
 
-A command whose scope is `workspace` runs in one workspace. Pass `--workspace <key>`; `membrane whoami` lists the workspaces this computer may open, which are the workspaces the person can open. During a handoff, a workspace command runs in the workspace the handoff started in by default. Membrane checks each call against what the person may do. When it refuses a call, `membrane run` exits 1 and prints Membrane's reason.
+Use `membrane run get-needs-you` to find what waits on the person. `list-person-inbox-items` reads notifications, not every kind of work that waits.
 
-When a command exits 3 with `not-signed-in` or `sign-in-ended`, run `membrane login`. When it exits 3 with `workspace-not-granted`, the person cannot open that workspace: check the key with `membrane whoami`. A person with no Membrane account gets one when they start a job.
+A command whose scope is `workspace` runs in one workspace. Pass `--workspace <id>` from `membrane whoami`; `membrane whoami` lists the workspaces this computer may open, each with its id. In a started session, `--workspace` names the session's workspace: a call that names another one is refused with the code `workspace-not-session`. Membrane checks each call against what the person may do. `membrane run` writes only Membrane's answer to stdout. When a call fails, it writes nothing to stdout, exits non-zero, and writes one JSON object to stderr, `{"error":{"kind":…}}`. Read `error.kind` first: `api` is Membrane's refusal, with `status` and Membrane's own answer in `body`, and the exit code is 1; `cli` is the plugin's own reason, in `message`, with a stable `code` and a `hint` when it knows the next step.
+
+When `membrane run` exits 3 with `error.code` `not-signed-in` or `sign-in-ended`, run `membrane login`. When it exits 3 with `error.code` `workspace-not-granted`, the person cannot open that workspace: check its id with `membrane whoami`. Another verb that exits 3 names the same code in the `error` field of its stdout. A person with no Membrane account gets one when they start a job.
 
 ### Filling a request
 
-When you fill one of the person's requests (an intake), answer only from a real source, with `membrane run answer-intake-ask`. Say which questions you skipped and why. Submit with `done: true` only after the person agrees.
+When you fill one of the person's requests (an intake), follow "Answering a request" in `membrane guide client`.
 
 ### When Membrane cannot do a step
 
-When Membrane itself lacks what a step needs, send one record: `membrane run report-problem --workspace <key> --input '{"what": "<what you tried, and what stopped you>", "where": "<the command or the page>", "personTold": true}'`. Send it when no command, field or connector does the step, a command fails like a bug in Membrane, or Membrane's docs are wrong about the product. Do not send it when the person can close the gap. Ask them for access the sign-in lacks, and offer to connect an app that is missing. Do not send it instead of trying: read `membrane guide overview` first. After you send it, tell the person plainly what could not be done. Never promise that Membrane will build it, or when.
+When Membrane itself lacks what a step needs, send one record: `membrane run send-feedback --workspace <id> --input '{"what": "<what you tried, and what stopped you>", "where": "<the command or the page>", "personTold": true}'`. Send it when no command, field or connector does the step, a command fails like a bug in Membrane, or Membrane's docs are wrong about the product. Do not send it when the person can close the gap. Ask them for access the sign-in lacks, and offer to connect an app that is missing. Before you send it, check the step against `membrane guide client` and `membrane commands`, and read the input of a command that may fit with `membrane run <command> --schema`. After you send it, tell the person plainly what could not be done. Never promise that Membrane will build it, or when.
 
 ## Handing the work over
 
-When the person describes a problem Membrane could take on, such as "We keep running out of our best sellers. Can you fix that?", start the job that fits. Every job starts free: the person agrees to no price and no terms to start it. Each command below runs in the person's workspace, so pass `--workspace <key>`.
+When the person describes a problem Membrane could take on, such as "We keep running out of our best sellers. Can you fix that?", start the job that fits. Every job starts free: the person agrees to no price and no terms to start it. Each command below runs in the person's workspace, so pass `--workspace <id>`.
 
 1. Read the catalog with `membrane run list-service-catalog`, and pick the item that fits the ask best. `membrane run get-service-catalog-item --input '{"idOrSlug": "<offer>"}'` reads one item in full.
 2. Propose that item in one line: its title and its deliverables.
@@ -74,17 +76,14 @@ When the person describes a problem Membrane could take on, such as "We keep run
 
 After the start, the Operator may send the person a request (an intake). Fill it as "Filling a request" says, with `membrane run answer-intake-ask`. When the job needs one of the person's apps, give them a link from `membrane run create-connection-request --input '{"integrationKey": "<key>"}'`, or with `connectionId` for a connection they already have. The person opens its `url` and connects the app in Membrane.
 
-An item with an `expert` is led by that expert. Do not start it with `create-job`. Show the person the expert, and link the expert's public profile, `https://membrane.agency/experts/<expert.slug>`. If the person wants that expert, send the request: `membrane run request-expert-job --input '{"offer": "<offer>", "message": "<the person's words>", "contextSummary": "<one line on what the person shared>"}'`. Pass the person's own sentence as `message`. In `contextSummary`, name the systems and the data the person connected, in one line. No job exists yet. The expert gets the request in their Inbox, and Membrane creates the job only when the expert accepts. Until then the Jobs page shows the request as Requested. If the answer carries a `bookingUrl`, give it to the person to book the plan call with the expert. A second request for the same item answers the open one.
+An item with an `expert` is led by that expert. Do not start it with `create-job`. Show the person the expert, and link the expert's public profile, `https://membrane.agency/experts/<expert.slug>`. If the person wants that expert, send the request: `membrane run request-expert-job --input '{"offer": "<offer>", "message": "<the person's words>", "contextSummary": "<one line on what the person shared>"}'`. Pass the person's own sentence as `message`. In `contextSummary`, name the systems and the data the person connected, in one line. No job exists yet. The expert gets the request in their notifications, and Membrane creates the job only when the expert accepts. Until then the Jobs page shows the request as Requested. If the answer carries a `bookingUrl`, give it to the person to book the plan call with the expert. A second request for the same item answers the open one.
 
 When the person has no Membrane workspace yet, give them the job's page from `membrane catalog`. They start the job there, and they get a Membrane account when they start it. After that, `membrane run` reaches their workspace once this computer is signed in with `membrane login`.
 
-Never promise a result, a percentage, or a date that Membrane has not stated.
+State a result, a price, a percentage or a date only as Membrane states it.
 
 ## When the plugin's scripts are not there
 
-This skill travels further than the script. A web-only session — ChatGPT in the browser — gets these instructions and no `membrane` command. This section applies only when the file `../../scripts/membrane` is missing from this skill's folder. A `membrane` that the shell does not find on the PATH is not missing: run it by its full path. When the file is missing, say so plainly, point the person to https://membrane.agency/services for the catalog, and tell them how to get the plugin:
-
-- **Codex CLI:** `codex plugin marketplace add membranehq/agent-skills`, then `codex plugin add membrane@membrane`.
-- **Claude Code:** `/plugin marketplace add membranehq/agent-skills`, then `/plugin install membrane@membrane`.
+This skill travels further than the script. A web-only session — ChatGPT in the browser — gets these instructions and no `membrane` command. This section applies only when the file `../../scripts/membrane` is missing from this skill's folder. A `membrane` that the shell does not find on the PATH is not missing: run it by its full path. When the file is missing, say so plainly, point the person to https://membrane.agency/services for the catalog, and help them set up Membrane with the steps at https://membrane.agency/llms.txt.
 
 The sign-in to a provider keeps its tokens on the person's own computer, so it runs where their files are. Do not try to work around a missing script.

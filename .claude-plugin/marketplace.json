@@ -1,7 +1,7 @@
 {
   "$schema": "https://json.schemastore.org/claude-code-marketplace.json",
   "name": "membrane",
-  "description": "Membrane's plugin for Claude Code and Codex.",
+  "description": "Membrane's plugin for Claude.",
   "owner": {
     "name": "Membrane",
     "url": "https://membrane.agency"
@@ -12,9 +12,9 @@
       "source": {
         "source": "url",
         "url": "https://github.com/membranehq/agent-skills.git",
-        "ref": "plugin"
+        "ref": "directory"
       },
-      "description": "Membrane's plugin for Claude Code and Codex. It brings your Membrane workspaces into your agent, connects your apps on your computer, and shows Membrane's jobs catalog. Installing it needs no sign-up, and your app tokens stay on your computer.",
+      "description": "Membrane runs a company's operations with AI agents and a named human operator. This plugin connects Claude to your Membrane workspaces, so Claude can show what waits on you, answer your questions about your business, and hand a problem to Membrane.",
       "category": "productivity"
     }
   ]

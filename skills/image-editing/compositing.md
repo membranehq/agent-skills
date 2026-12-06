@@ -48,13 +48,16 @@ Two limits, both learned by breaking them.
 
 ## Checking a composite
 
-Three numbers, all cheap, all per image:
+Measure three things on each image. They are cheap. No shipped script computes them, so measure
+them in your own code:
 
-- **`ring_bad`** — pixels in a 22 px ring outside the pasted product that match neither the base
-  photograph nor the backdrop. Anything else there is a leak: a rim, a drawn-in patch, or a
+- **The leak.** Count the pixels in a 22 px ring outside the pasted product that match neither the
+  base photograph nor the backdrop. Anything else there is a leak: a rim, a drawn-in patch, or a
   leftover of the old product.
-- **`uncovered`** — pixels of the old product's body that the new one does not cover.
-- **`miss` and `extra`** from the placement fit.
+- **The uncovered body.** Count the pixels of the old product's body that the new one does not cover.
+- **The placement's miss and extra.** From the placement fit, how much of the old product still
+  shows past the new one (the miss), and how much of the new one reaches past the old one (the
+  extra).
 
 A rebuild that improves the cut should move all three down together. When one moves the other way,
 the cut changed something the placement depended on.
