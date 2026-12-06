@@ -1,24 +1,24 @@
 {
-  "version": "0.1.16177",
-  "commit": "237d0ccfed3f3f775b863d3c216b44d73b74816c",
-  "builtAt": "2026-12-06T00:53:58.618Z",
-  "downloadUrl": "https://github.com/membranehq/agent-skills/releases/download/v0.1.16177",
+  "version": "0.1.16189",
+  "commit": "1399f9233e2a5bde1882b8a2efd6d2f21532fb6b",
+  "builtAt": "2026-12-06T05:13:17.845Z",
+  "downloadUrl": "https://github.com/membranehq/agent-skills/releases/download/v0.1.16189",
   "executables": {
     "darwin-arm64": {
-      "sha256": "da02f8c3641d4a83134256e02878cd0020b6f1912dac7c9969114f411d3ec97f",
-      "bytes": 40429782
+      "sha256": "cdc92e41179c22e1e36f2a5ab805b2804936930c704041c3507f7a9ab884e117",
+      "bytes": 40430533
     },
     "darwin-x64": {
-      "sha256": "620336663721c09a072c61190b0f233c33a9c4fe09a4023e15e0ff0bb837e8f3",
-      "bytes": 43550647
+      "sha256": "9afea483accdf7103ff52cd018d87d1590a816b82c37f140dec2e6cf59b68e84",
+      "bytes": 43551346
     },
     "linux-arm64": {
-      "sha256": "331be30e61b9551ad009f25340177fd9089809b70ad6412756c21718dadc111d",
-      "bytes": 51633327
+      "sha256": "a232731c7c189ad035d1080aa91395358f1ddb7d4aeb0d06257b4b76085d792b",
+      "bytes": 51633994
     },
     "linux-x64": {
-      "sha256": "f919118282504574006fa95e4c8b7c13ed4ed46823428c44473ab181b542857f",
-      "bytes": 51862445
+      "sha256": "7d37b718d606faf5393b50e68ee500606f1900c18bf8ecaac1aac776eb2a7baa",
+      "bytes": 51863286
     }
   }
 }
