@@ -12,16 +12,16 @@ This plugin connects Claude to your Membrane workspaces. Claude can then:
 - tell Membrane when a step could not be done;
 - send Membrane an outcome of its own about working with it, never your conversation.
 
-Claude reads your workspaces after you sign in with your Membrane account. Before that, Claude can tell you what Membrane does and link the pages at https://membrane.agency/services.
+Claude reads your workspaces after you sign in with your Membrane account. Before that, Claude can tell you what Membrane does. Membrane's services and their prices are at https://membrane.agency/services.
 
 ## Install
 
 - **claude.ai, Cowork and Claude Code:** install Membrane from the Claude plugin directory.
-- **Only the connection, without the skill:** add the remote server `https://api.membrane.agency/mcp` as a custom connector in claude.ai, or in Claude Code run `claude mcp add --transport http membrane https://api.membrane.agency/mcp`.
+- **Only the connection, without the skill:** add the remote server `https://api.membrane.agency/mcp` as a custom connector in claude.ai.
 
 ## Sign-in
 
-The first time Claude calls Membrane, your browser opens Membrane's consent page. You read it and approve it. Membrane lists the sign-in under AI agents in your account, and you can end it there at any time.
+The first time Claude calls Membrane, your browser opens Membrane's consent page. You read it and approve it. Membrane lists the sign-in in your account, and you can end it there at any time.
 
 The sign-in acts as you. Claude sees and does only what you could see and do in Membrane. Anything irreversible waits for your approval.
 
@@ -31,7 +31,7 @@ Claude sends the input of each tool it calls to `api.membrane.agency`, and to no
 
 Membrane returns the records you ask about, such as orders, stock and advertising figures, to Claude. Claude uses them in your conversation, so they become part of it.
 
-The plugin runs no code and no hook on your computer. It holds no credential and no secret. Membrane never asks you for a password or a token in the chat.
+The plugin runs nothing on your computer and keeps nothing there. Membrane never asks you in the chat for what you sign in with.
 
 What Membrane does with the data is in its privacy policy, linked below.
 
@@ -55,4 +55,4 @@ The plugin reaches two hosts:
 
 ## License
 
-MIT. See `LICENSE`.
+MIT.
