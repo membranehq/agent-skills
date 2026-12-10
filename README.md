@@ -14,11 +14,6 @@ This plugin connects Claude to your Membrane workspaces. Claude can then:
 
 Claude reads your workspaces after you sign in with your Membrane account. Before that, Claude can tell you what Membrane does. Membrane's services and their prices are at https://membrane.agency/services.
 
-## Install
-
-- **claude.ai, Cowork and Claude Code:** install Membrane from the Claude plugin directory.
-- **Only the connection, without the skill:** add the remote server `https://api.membrane.agency/mcp` as a custom connector in claude.ai.
-
 ## Sign-in
 
 The first time Claude calls Membrane, your browser opens Membrane's consent page. You read it and approve it. Membrane lists the sign-in in your account, and you can end it there at any time.
