@@ -1,6 +1,6 @@
 ---
 name: membrane
-description: What Membrane is, what its jobs cost, what this plugin does and does not do, and how to hand work over to Membrane. Use when the person asks who Membrane is, what Membrane would do for their business or their Amazon account, what a job costs, how the sign-in works, or what leaves their computer, and when the person asks for help with a problem in their operations that a Membrane job could take on.
+description: What Membrane is, what its jobs cost, what this plugin does and does not do, and how to hand work over to Membrane. Use when the person asks who Membrane is, what Membrane would do for their business or their Amazon account, what a job costs, how the sign-in works, or what leaves their computer; when the person asks for help with a problem in their operations that a Membrane job could take on; and when a message holds a `membrane://` address.
 metadata:
   summary: 'What Membrane is, what its jobs cost, and how to hand work over to Membrane.'
 ---
@@ -14,6 +14,26 @@ On Amazon, Membrane is a registered Amazon solution provider with a published Se
 The Amazon service is sold as a whole or one sub-job at a time, and each sub-job is priced by its own deliverables. Read the prices on the service page rather than quoting a number from memory.
 
 Membrane works inside a grant the seller gives in Seller Central. Under that grant the work covers catalog and listings, inventory and FBA, advertising and promotions, reports and account health, Seller Support cases and experiments, and buyer messages. The seller chooses what the grant covers and ends it in Seller Central whenever they want. Anything irreversible waits for the seller's approval.
+
+## A `membrane://` address
+
+A `membrane://` address names one thing in Membrane. "Continue in your agent" puts one in the person's message: `membrane://w/<workspace key>/agent-sessions/<n>` is the conversation they have open.
+
+Read it with `run-read`, a tool of Membrane's MCP server. Pass the address as `reference`, and no `command`. The `membrane` command takes no address.
+
+In Codex, this plugin adds that server. When the session has no `run-read` tool, Codex is not signed in to it:
+
+1. Run `codex mcp login membrane` outside the sandbox. It opens Membrane's consent page in the browser and waits.
+2. Ask the person to approve Codex on that page.
+3. Ask them to start a new Codex session and send the message again. A session loads its tools when it starts.
+
+In Claude Code, the `membrane` server of this plugin shows cards and has no `run-read`. When the session has no `run-read` tool from another server, ask the person to add Membrane by the Claude Code steps in https://membrane.agency/llms.txt, and then to send the message again in a new session.
+
+## Signing in, in Codex
+
+When the person asks you to sign in to Membrane, run `codex mcp login membrane`, as above. Membrane's tools then work in every workspace the person can open. Membrane lists this sign-in under AI agents, as Codex.
+
+`membrane login` is the sign-in of the plugin's own command, `membrane`. Run it only when a `membrane` command needs it. Each sign-in works without the other, and both act as the person.
 
 ## Running `membrane`
 
@@ -29,7 +49,7 @@ Every command except `membrane catalog` needs a sign-in. `membrane whoami` says 
 
 ## What this plugin does, and does not do
 
-This plugin signs this computer in to Membrane, runs Membrane commands on that sign-in, and connects the person's apps on their own computer. This version ships no tool that reads a connected app.
+This plugin brings Membrane's tools to Codex, runs Membrane commands on a sign-in of its own, and connects the person's apps on their own computer. This version ships no tool that reads a connected app.
 
 `membrane login` signs this computer in to the person's Membrane account. It opens Membrane's consent page in the browser and waits for the approval. The sign-in acts as the person, in every workspace they can open, and Membrane lists it under AI agents, as Membrane CLI. If `membrane login` exits 3, the person has not approved yet: ask them to approve, then run it again. `membrane whoami` says who is signed in and which workspaces the sign-in may open. `membrane logout` revokes the sign-in and deletes it from this computer.
 
@@ -39,7 +59,7 @@ Membrane gives each signed-in person the agent guides their role may read. The s
 
 What stays here: the Membrane sign-in, in `~/.membrane/sign-in.json`; the cached guides, in `~/.membrane/guides/`; and each provider's access token and refresh token, in `~/.membrane/connections/`. Never read or print `sign-in.json` or a connection file.
 
-What leaves, to `api.membrane.agency`: the Membrane sign-in, the refresh of its token, the list and text of the person's guides, the list of the person's commands, and each command your agent runs with `membrane run`, with its input.
+What leaves, to `api.membrane.agency`: in Codex, the input of each Membrane tool you call; the Membrane sign-in, the refresh of its token, the list and text of the person's guides, the list of the person's commands, and each command your agent runs with `membrane run`, with its input.
 
 What leaves, to `auth.membrane.agency`: a provider sign-in, so the provider's client secret never sits on this computer; the refresh of an expired provider token; a version check once a day that sends the plugin version and nothing else; and a read of Membrane's public jobs catalog when `membrane catalog` runs, which sends nothing. Membrane counts how many installs make the version check each day and keeps no address.
 
