@@ -7,12 +7,18 @@ This plugin connects Claude to your Membrane workspaces. Claude can then:
 - show what waits on you, across every workspace you can open;
 - tell you how your jobs are going;
 - open a request from Membrane's crew, draft the answers, and send them after your yes;
+- find money you lose: Amazon's fees, ads that cost more than they earn, reimbursement claims, and wrong charges on a warehouse or freight invoice;
 - answer questions about your business from your workspace data, such as orders, inventory, advertising and listings;
-- show Membrane's catalog of jobs and hand a problem to Membrane;
+- help you hand a problem to Membrane;
 - tell Membrane when a step could not be done;
 - send Membrane an outcome of its own about working with it, never your conversation.
 
 Claude reads your workspaces after you sign in with your Membrane account. Before that, Claude can tell you what Membrane does. Membrane's services and their prices are at https://membrane.agency/services.
+
+## Install
+
+- **claude.ai, Cowork and Claude Code:** install Membrane from the Claude plugin directory.
+- **Only the connection, without the skill:** add the remote server `https://api.membrane.agency/mcp` as a custom connector in claude.ai.
 
 ## Sign-in
 
