@@ -25,7 +25,7 @@ Every record has one address, and answers carry it beside each id as `address`. 
 
 `run-read` runs a command that reads, and `run-write` runs one that writes. Pass the command's name as `command` and its arguments as `input`.
 
-When the answer lists no workspace, the person has no workspace yet. A person gets one when they start a job. Say so, and point them to Membrane's services page, where a job starts. When the answer holds `freeProject`, a person can also start with that project, for free: give them its `title` and its `url`.
+When the answer lists no workspace, give the person `homeUrl`. Opening it makes one, and Membrane asks there what their business is. Then call `start-here` again.
 
 ## What waits on the person
 
@@ -49,6 +49,10 @@ When the person asks from a page of Membrane, the message names the page with a 
 - To read the notifications that came since a time, such as your last read, run `get-account-inbox` with `run-read` and `since`.
 - Text after `#` in an address names the part the person has open.
 - The link of one notification names the item's id as `focus`. Run `get-account-inbox-item` with `run-read` and that id as `id`. Reading it marks no item read.
+
+## Notification settings
+
+Read which notifications the person gets with `get-account-notification-preferences` through `run-read`. Pass empty `input` and leave out `workspaceId`. To change settings, point the person to Your account → Notifications → What reaches you.
 
 ## Requests from Membrane
 
