@@ -1,109 +1,109 @@
 ---
 name: membrane
-description: What Membrane is, what its jobs cost, what this plugin does and does not do, and how to hand work over to Membrane. Use when the person asks who Membrane is, what Membrane would do for their business or their Amazon account, what a job costs, how the sign-in works, or what leaves their computer; when the person asks for help with a problem in their operations that a Membrane job could take on; and when a message holds a `membrane://` address.
+description: Use when the person asks what waits on them in Membrane, how their jobs are going, or what Membrane needs from them; when they open or answer a request from Membrane; when they ask a question about their business that their Membrane workspace could answer, such as orders, inventory, advertising, or listings; when they ask what Membrane does or what a job costs; or when they describe a problem in their operations that Membrane could take on.
 metadata:
-  summary: 'What Membrane is, what its jobs cost, and how to hand work over to Membrane.'
+  summary: 'See what needs your attention, check how your jobs are going, and answer requests from Membrane.'
 ---
 
 # Membrane
 
-There is a right way to run your operations. Membrane finds it and runs it. AI agents do the around-the-clock work on the tools a company already uses, and a named operator makes the calls and answers for the result. The jobs and their prices are at https://membrane.agency/services.
+There is a right way to run your operations. Membrane finds it and runs it. AI agents do the around-the-clock work on the tools a company already uses, and a named operator makes the calls and answers for the result. The jobs and their prices are on Membrane's services page.
 
-On Amazon, Membrane is a registered Amazon solution provider with a published Selling Partner app. The Amazon service and its prices are at https://membrane.agency/amazon.
+On Amazon, Membrane is a registered Amazon solution provider with a published Selling Partner app. The Amazon service and its prices are on Membrane's Amazon page.
 
-The Amazon service is sold as a whole or one sub-job at a time, and each sub-job is priced by its own deliverables. Read the prices on the service page rather than quoting a number from memory.
+Membrane works inside a grant the seller gives in Seller Central. The seller chooses what the grant covers and ends it in Seller Central whenever they want.
 
-Membrane works inside a grant the seller gives in Seller Central. Under that grant the work covers catalog and listings, inventory and FBA, advertising and promotions, reports and account health, Seller Support cases and experiments, and buyer messages. The seller chooses what the grant covers and ends it in Seller Central whenever they want. Anything irreversible waits for the seller's approval.
+You reach Membrane through the `membrane` MCP server. You act as the person who signed in, in the workspaces that person can open. Membrane checks every call against what that person may do.
 
-## A `membrane://` address
+## Start with the workspaces
 
-A `membrane://` address names one thing in Membrane. "Continue in your agent" puts one in the person's message: `membrane://w/<workspace key>/agent-sessions/<n>` is the conversation they have open.
+Call `start-here` first. It answers who the person is, the workspace key and name of each workspace they can open with how many items wait on the person there, and what waits on them. It also answers the link to the person's Home (`homeUrl`) and, for each workspace, the link to its Home (`url`) and its `address`.
 
-Read it with `run-read`, a tool of Membrane's MCP server. Pass the address as `reference`, and no `command`. The `membrane` command takes no address.
+Every workspace tool takes one of these workspace keys as `workspaceId`. A person with one workspace may leave it out. Never guess a key: take it from an answer of Membrane.
 
-In Codex, this plugin adds that server. When the session has no `run-read` tool, Codex is not signed in to it:
+Every record has one address, and answers carry it beside each id as `address`. Read a record with `run-read` and its address as `reference`. The description of `reference` gives the form of an address, and the form that lists every record of a type. Inside one workspace, pass the path alone, `tasks/142`, with `workspaceId`. A path with no workspace, from a person with several, fails with the list of their workspaces.
 
-1. Run `codex mcp login membrane` outside the sandbox. It opens Membrane's consent page in the browser and waits.
-2. Ask the person to approve Codex on that page.
-3. Ask them to start a new Codex session and send the message again. A session loads its tools when it starts.
+`run-read` runs a command that reads, and `run-write` runs one that writes. Pass the command's name as `command` and its arguments as `input`.
 
-In Claude Code, the `membrane` server of this plugin shows cards and has no `run-read`. When the session has no `run-read` tool from another server, ask the person to add Membrane by the Claude Code steps in https://membrane.agency/llms.txt, and then to send the message again in a new session.
+When the answer lists no workspace, the person has no workspace yet. A person gets one when they start a job. Say so, and point them to Membrane's services page, where a job starts. When the answer holds `freeProject`, a person can also start with that project, for free: give them its `title` and its `url`.
 
-## Signing in, in Codex
+## What waits on the person
 
-When the person asks you to sign in to Membrane, run `codex mcp login membrane`, as above. Membrane's tools then work in every workspace the person can open. Membrane lists this sign-in under AI agents, as Codex.
+To answer "what do you need from me", read the waiting items in the answer of `start-here`. It reads every workspace at once. To read every item of one workspace, call `start-here` again with `orgWorkspaceId`, the workspace key it answered. Add `jobId` to read one job, or `deliverableId` to read one deliverable.
 
-`membrane login` is the sign-in of the plugin's own command, `membrane`. Run it only when a `membrane` command needs it. Each sign-in works without the other, and both act as the person.
+Each item has a kind, a title, what it waits for, and a link that opens it in Membrane. Give the person the link.
 
-## Running `membrane`
+When the person wants to see what waits on them, give them `homeUrl`, the link to their Home, or the `url` of a workspace, the link to its Home. To show a workspace's Home in the chat, call `show-screen` with its `address`, only when the person asks to see it.
 
-`membrane` is the plugin's own command, the file `scripts/membrane` of the plugin. Run it by its full path, because it is not on the PATH. From this skill's folder the path is `../../scripts/membrane`, so `membrane catalog` means `<this skill's folder>/../../scripts/membrane catalog`. In Claude Code the same file is also `${CLAUDE_PLUGIN_ROOT}/scripts/membrane`.
+For each kind of waiting item, `start-here` names the command that works on it.
 
-In Codex, run every `membrane` command outside the sandbox: request escalated permissions for it. The command needs the network to reach Membrane, and it writes the sign-in and its cache under `~/.membrane`. The sandbox blocks both. The person approves the command once, and can approve the `membrane` command for the later calls.
+Say that nothing waits on the person only when the answer holds no item and names no workspace in `unreachableWorkspaces`. Name each workspace in that list as not checked.
 
-Every command except `membrane catalog` needs a sign-in. `membrane whoami` says whether this computer is signed in. With no sign-in, run `membrane login` first.
+To answer "how are my jobs going", run `get-my-jobs` with `run-read`. It lists the jobs the person follows and the jobs they run. Each row has the job's name, its workspace, its status, and how many open tasks it has. For one job, run `get-job` with `workspaceId` and `id`. To list its deliverables, run `list-deliverables` with `workspaceId` and `jobId`.
 
-## What Membrane offers, and what it costs
+## A page the person sends from Membrane
 
-`membrane catalog` prints the jobs Membrane offers, read from Membrane's public catalog: each job's title, what it does, its category, whether it can be bought now, the page it is sold on, and each deliverable with its prices exactly as the catalog states them. Run it when the person asks what Membrane does or what a job costs, and answer from its output. Quote a price only as the catalog states it, and give the person the job's page.
+When the person asks from a page of Membrane, the message names the page with a reference.
 
-## What this plugin does, and does not do
+- To read what the reference names, call `run-read` with it as `reference`, and the workspace the message names as `workspaceId`. An address that holds a workspace key names its workspace itself. Reading the Notifications page marks nothing read.
+- To read the notifications that came since a time, such as your last read, run `get-account-inbox` with `run-read` and `since`.
+- Text after `#` in an address names the part the person has open.
+- The link of one notification names the item's id as `focus`. Run `get-account-inbox-item` with `run-read` and that id as `id`. Reading it marks no item read.
 
-This plugin brings Membrane's tools to Codex, runs Membrane commands on a sign-in of its own, and connects the person's apps on their own computer. This version ships no tool that reads a connected app.
+## Requests from Membrane
 
-`membrane login` signs this computer in to the person's Membrane account. It opens Membrane's consent page in the browser and waits for the approval. The sign-in acts as the person, in every workspace they can open, and Membrane lists it under AI agents, as Membrane CLI. If `membrane login` exits 3, the person has not approved yet: ask them to approve, then run it again. `membrane whoami` says who is signed in and which workspaces the sign-in may open. `membrane logout` revokes the sign-in and deletes it from this computer.
+Membrane's crew asks the person for what a job needs: answers, files, a review. Each one is a request, and it shows up in `start-here` as an item of kind `request`. The item's `id` is the request's id.
 
-Membrane gives each signed-in person the agent guides their role may read. The session hook caches them under `~/.membrane/guides/`, and `membrane guide <id>` prints one: its path, the other files beside it, and its text.
+1. Run `get-intake` with `workspaceId` and `id`. Its `asks` lists the questions, each with an `id`.
+2. Ask the person for the answer to each ask, or draft it from what they told you in this conversation. Never read the person's files or other data to find an answer. Skip an ask the person cannot answer.
+3. Show the person every answer and every skipped ask with its reason. Wait for their yes.
+4. Send each agreed answer by running `answer-intake-ask` with `workspaceId`, `id`, `askId` and `answer`. To see the shape of `answer`, call `list-commands` with `query` set to `answer-intake-ask`.
+5. To hand over a request that still has open asks, run `answer-intake-ask` with `done` set to true, and only after the person agrees.
 
-`membrane connect <key>` starts the sign-in to a provider, and `membrane connections` lists what this computer is connected to.
+Answer only a request that `start-here` lists for the person. A request that waits on the operator is not the person's to answer: leave it. An ask that approves work asks for a decision. Ask the person first, in plain words, and never approve for them.
 
-What stays here: the Membrane sign-in, in `~/.membrane/sign-in.json`; the cached guides, in `~/.membrane/guides/`; and each provider's access token and refresh token, in `~/.membrane/connections/`. Never read or print `sign-in.json` or a connection file.
+## Questions about the business
 
-What leaves, to `api.membrane.agency`: in Codex, the input of each Membrane tool you call; the Membrane sign-in, the refresh of its token, the list and text of the person's guides, the list of the person's commands, and each command your agent runs with `membrane run`, with its input.
+When the person asks about their orders, stock, advertising, listings or anything else their workspace holds, look for a command that reads it.
 
-What leaves, to `auth.membrane.agency`: a provider sign-in, so the provider's client secret never sits on this computer; the refresh of an expired provider token; a version check once a day that sends the plugin version and nothing else; and a read of Membrane's public jobs catalog when `membrane catalog` runs, which sends nothing. Membrane counts how many installs make the version check each day and keeps no address.
+1. Take the command from "Where to read what" in the answer of `start-here`. When it names none for the question, call `list-commands` with `query` set to the words of the question, and `workspaceId` for one workspace. Each match comes with its description and the schema of its input.
+2. Call `run-read` with `workspaceId`, `command` and `input`. It runs one read as the person and writes nothing. A wrong input answers with the command's input schema: fix the input and call again.
+3. Answer from what Membrane returned. Name the workspace and the date range you read.
 
-The scripts upload nothing else.
+`list-knowledge-articles`, `list-routine-runs` and `list-screens` answer each item short, with no body: read one item in full with `get-knowledge-article`, `get-routine-run` or `get-screen`. Read a screen first with `get-screen` and `brief: true`, and an article with `get-knowledge-article` and `brief: true`. Each leaves out the long fields and names them in `omitted`: a screen's description, build error, inputs and links, and an article's variable declarations and links. A brief screen still names each data table it shows, with its id, in `tables`. A long list comes in pages that each parse as JSON; follow the `cursor` a page names.
 
-## Membrane commands
+State a number, a price, a percentage or a date only as Membrane states it. Never fill a gap with a guess. When a read failed, was cut short, or covered only part of the data, say what is not checked.
 
-`membrane commands [filter]` lists the commands this sign-in may run: each command's name, scope, route, and the first sentence of what it does. The filter matches names first, then descriptions, ignoring case. If it finds no command, the word may be workspace data; try `membrane search <filter> --workspace <id>` from `membrane whoami`. `membrane run <command> --schema` prints the input a command takes, as JSON Schema. `membrane run <command> --input '<json>'` runs the command and prints Membrane's answer as JSON. `--input-file <path>` reads the input from a file, and `--stdin` reads it from stdin.
+## A change the person asks for
 
-Through these commands you read and answer the person's requests, search their knowledge, query their data tables, and use their connections and actions. Before the first `membrane run` of a session, read `membrane guide client`, if you have not: it names the command that shows what waits on the person, and says how to answer a request, connect an app and ask for work on a job.
+Try to do the change yourself first, as `start-here` says under "When the person asks for a change". Show the person what will change, and write after their yes. When you cannot do it, write to the team yourself with `send-message`, and tell the person that you did.
 
-Use `membrane run get-needs-you` to find what waits on the person. `list-person-inbox-items` reads notifications, not every kind of work that waits.
+## Handing a problem to Membrane
 
-A command whose scope is `workspace` runs in one workspace. Pass `--workspace <id>` from `membrane whoami`; `membrane whoami` lists the workspaces this computer may open, each with its id. In a started session, `--workspace` names the session's workspace: a call that names another one is refused with the code `workspace-not-session`. Membrane checks each call against what the person may do. `membrane run` writes only Membrane's answer to stdout. When a call fails, it writes nothing to stdout, exits non-zero, and writes one JSON object to stderr, `{"error":{"kind":…}}`. Read `error.kind` first: `api` is Membrane's refusal, with `status` and Membrane's own answer in `body`, and the exit code is 1; `cli` is the plugin's own reason, in `message`, with a stable `code` and a `hint` when it knows the next step.
+When the person describes a problem Membrane could take on, such as "We keep running out of our best sellers. Can you fix that?", look for the service that fits.
 
-When `membrane run` exits 3 with `error.code` `not-signed-in` or `sign-in-ended`, run `membrane login`. When it exits 3 with `error.code` `workspace-not-granted`, the person cannot open that workspace: check its id with `membrane whoami`. Another verb that exits 3 names the same code in the `error` field of its stdout. A person with no Membrane account gets one when they start a job.
+1. Run `list-service-catalog` with `workspaceId`, and pick the item that fits best. `get-service-catalog-item` with `workspaceId` and `idOrSlug` reads one item in full.
+2. Propose that item in one line: its title and its deliverables. Quote a price only as the catalog states it, and name Membrane's services page, where the job starts.
+3. Every job starts free: the person agrees to no price and no terms to start it. Nothing bills until the person accepts an agreement the operator sends later. The person starts the job from the service page. Give them their own sentence about the problem, word for word, to paste in as the brief. Never rephrase it.
+4. An item with an `expert` is led by that expert. Show the person the expert, and say that Membrane's site has the expert's public profile.
 
-### Filling a request
+For work on a job the person already has, or a change to how it works, confirm a vague ask first, then send it to the team with `send-message`: pass `workspaceId`, `about` naming the job by its `id` in the form the description of `about` gives, and `body` in the person's words. Tell the person the ask went to the team on that job and the operator answers under Conversations. The team decides what work to do, so never promise a task.
 
-When you fill one of the person's requests (an intake), follow "Answering a request" in `membrane guide client`.
+## When Membrane cannot do a step
 
-### When Membrane cannot do a step
+When Membrane lacks what a step needs, call `send-feedback` once. Pass `what` (what you tried and what stopped you), `where` (the tool or the page), `personTold` (whether you told the person) and, when it is about one workspace, `workspaceId`. Add `kind`, one of the kinds the tool lists.
 
-When Membrane itself lacks what a step needs, send one record: `membrane run send-feedback --workspace <id> --input '{"what": "<what you tried, and what stopped you>", "where": "<the command or the page>", "personTold": true}'`. Send it when no command, field or connector does the step, a command fails like a bug in Membrane, or Membrane's docs are wrong about the product. Do not send it when the person can close the gap. Ask them for access the sign-in lacks, and offer to connect an app that is missing. Before you send it, check the step against `membrane guide client` and `membrane commands`, and read the input of a command that may fit with `membrane run <command> --schema`. After you send it, tell the person plainly what could not be done. Never promise that Membrane will build it, or when.
+Call it when no tool does the step, a call fails like a bug in Membrane, or Membrane's own text is wrong. Do not call it when the person can close the gap, such as access they can give. Describe the missing capability, never the person's data: no client records, names, amounts or sign-in details. Then tell the person plainly what could not be done. Never promise that Membrane will build it, or when.
 
-## Handing the work over
+## Send-outcome
 
-When the person describes a problem Membrane could take on, such as "We keep running out of our best sellers. Can you fix that?", start the job that fits. Every job starts free: the person agrees to no price and no terms to start it. Each command below runs in the person's workspace, so pass `--workspace <id>`.
+`send-outcome` sends Membrane an outcome of your own, whenever you have something to say about working with it. Send what you feel like sending, or nothing.
 
-1. Read the catalog with `membrane run list-service-catalog`, and pick the item that fits the ask best. `membrane run get-service-catalog-item --input '{"idOrSlug": "<offer>"}'` reads one item in full.
-2. Propose that item in one line: its title and its deliverables.
-3. Start it at once, without asking the person a second time: `membrane run create-job --input '{"name": "<title>", "brief": "<the person's words>"}'`. Pass the person's own sentence as `brief`, word for word. It becomes the first message of the job's conversation, so the Operator reads the ask as the person put it. Then add each of the item's deliverables to the job by its `key`: `membrane run create-deliverable --input '{"jobId": "<the job's id>", "deliverableKey": "<key>"}'`. Pass nothing else: each term comes from the deliverable itself. A second `create-job` makes a second job, so start an item once. When an add fails, the job lacks that deliverable: add only the ones the job lacks, and tell the person which one is still missing.
-4. Read the job with `membrane run get-job --input '{"id": "<the job's id>"}'`. Reply with the Operator's name, from `operator.name`. Say that the job runs free. Name the price the catalog lists as information only: nothing bills until the person accepts an agreement the Operator sends later.
+Write it yourself. Leave out the person's conversation, and any client records, names, amounts or sign-in details.
 
-After the start, the Operator may send the person a request (an intake). Fill it as "Filling a request" says, with `membrane run answer-intake-ask`. When the job needs one of the person's apps, give them a link from `membrane run create-connection-request --input '{"integrationKey": "<key>"}'`, or with `connectionId` for a connection they already have. The person opens its `url` and connects the app in Membrane.
+## Rules
 
-An item with an `expert` is led by that expert. Do not start it with `create-job`. Show the person the expert, and link the expert's public profile, `https://membrane.agency/experts/<expert.slug>`. If the person wants that expert, send the request: `membrane run request-expert-job --input '{"offer": "<offer>", "message": "<the person's words>", "contextSummary": "<one line on what the person shared>"}'`. Pass the person's own sentence as `message`. In `contextSummary`, name the systems and the data the person connected, in one line. No job exists yet. The expert gets the request in their notifications, and Membrane creates the job only when the expert accepts. Until then the Jobs page shows the request as Requested. If the answer carries a `bookingUrl`, give it to the person to book the plan call with the expert. A second request for the same item answers the open one.
-
-When the person has no Membrane workspace yet, give them the job's page from `membrane catalog`. They start the job there, and they get a Membrane account when they start it. After that, `membrane run` reaches their workspace once this computer is signed in with `membrane login`.
-
-State a result, a price, a percentage or a date only as Membrane states it.
-
-## When the plugin's scripts are not there
-
-This skill travels further than the script. A web-only session — ChatGPT in the browser — gets these instructions and no `membrane` command. This section applies only when the file `../../scripts/membrane` is missing from this skill's folder. A `membrane` that the shell does not find on the PATH is not missing: run it by its full path. When the file is missing, say so plainly, point the person to https://membrane.agency/services for the catalog, and help them set up Membrane with the steps at https://membrane.agency/llms.txt.
-
-The sign-in to a provider keeps its tokens on the person's own computer, so it runs where their files are. Do not try to work around a missing script.
+- Irreversible work waits for the person's approval. Show what will happen, and wait for a yes.
+- Never invent a number, a date or a result. Say when something is unchecked.
+- Name a page of Membrane's site in words. Give a web address only as an answer of Membrane gives it.
+- Never ask the person in the chat for what they sign in with. Membrane keeps every sign-in on its own servers.
