@@ -1,6 +1,8 @@
 ---
 name: membrane
 description: Use when the person asks what waits on them in Membrane, how their jobs are going, or what Membrane needs from them; when they open or answer a request from Membrane; when they ask a question about their business that their Membrane workspace could answer, such as orders, inventory, advertising, or listings; when they ask what Membrane does or what a job costs; or when they describe a problem in their operations that Membrane could take on.
+metadata:
+  summary: 'See what needs your attention, check how your jobs are going, and answer requests from Membrane.'
 ---
 
 # Membrane
@@ -15,7 +17,7 @@ You reach Membrane through the `membrane` MCP server. You act as the person who 
 
 ## Start with the workspaces
 
-Call `start-here` first. It answers who the person is, the workspace key and name of each workspace they can open with how many items wait on the person there, and what waits on them.
+Call `start-here` first. It answers who the person is, the workspace key and name of each workspace they can open with how many items wait on the person there, and what waits on them. It also answers the link to the person's Home (`homeUrl`) and, for each workspace, the link to its Home (`url`) and its `address`.
 
 Every workspace tool takes one of these workspace keys as `workspaceId`. A person with one workspace may leave it out. Never guess a key: take it from an answer of Membrane.
 
@@ -23,13 +25,15 @@ Every record has one address, and answers carry it beside each id as `address`. 
 
 `run-read` runs a command that reads, and `run-write` runs one that writes. Pass the command's name as `command` and its arguments as `input`.
 
-When the answer lists no workspace, the person has no workspace yet. A person gets one when they start a job. Say so, and point them to Membrane's services page, where a job starts.
+When the answer lists no workspace, give the person `homeUrl`. Opening it makes one, and Membrane asks there what their business is. Then call `start-here` again.
 
 ## What waits on the person
 
 To answer "what do you need from me", read the waiting items in the answer of `start-here`. It reads every workspace at once. To read every item of one workspace, call `start-here` again with `orgWorkspaceId`, the workspace key it answered. Add `jobId` to read one job, or `deliverableId` to read one deliverable.
 
 Each item has a kind, a title, what it waits for, and a link that opens it in Membrane. Give the person the link.
+
+When the person wants to see what waits on them, give them `homeUrl`, the link to their Home, or the `url` of a workspace, the link to its Home. To show a workspace's Home in the chat, call `show-screen` with its `address`, only when the person asks to see it.
 
 For each kind of waiting item, `start-here` names the command that works on it.
 
@@ -45,6 +49,10 @@ When the person asks from a page of Membrane, the message names the page with a 
 - To read the notifications that came since a time, such as your last read, run `get-account-inbox` with `run-read` and `since`.
 - Text after `#` in an address names the part the person has open.
 - The link of one notification names the item's id as `focus`. Run `get-account-inbox-item` with `run-read` and that id as `id`. Reading it marks no item read.
+
+## Notification settings
+
+Read which notifications the person gets with `get-account-notification-preferences` through `run-read`. Pass empty `input` and leave out `workspaceId`. To change settings, point the person to Your account → Notifications → What reaches you.
 
 ## Requests from Membrane
 
@@ -62,11 +70,17 @@ Answer only a request that `start-here` lists for the person. A request that wai
 
 When the person asks about their orders, stock, advertising, listings or anything else their workspace holds, look for a command that reads it.
 
-1. Call `list-commands` with `query` set to the words of the question, and `workspaceId` for one workspace. Each match comes with its description and the schema of its input.
+1. Take the command from "Where to read what" in the answer of `start-here`. When it names none for the question, call `list-commands` with `query` set to the words of the question, and `workspaceId` for one workspace. Each match comes with its description and the schema of its input.
 2. Call `run-read` with `workspaceId`, `command` and `input`. It runs one read as the person and writes nothing. A wrong input answers with the command's input schema: fix the input and call again.
 3. Answer from what Membrane returned. Name the workspace and the date range you read.
 
+`list-knowledge-articles`, `list-routine-runs` and `list-screens` answer each item short, with no body: read one item in full with `get-knowledge-article`, `get-routine-run` or `get-screen`. Read a screen first with `get-screen` and `brief: true`, and an article with `get-knowledge-article` and `brief: true`. Each leaves out the long fields and names them in `omitted`: a screen's description, build error, inputs and links, and an article's variable declarations and links. A brief screen still names each data table it shows, with its id, in `tables`. A long list comes in pages that each parse as JSON; follow the `cursor` a page names.
+
 State a number, a price, a percentage or a date only as Membrane states it. Never fill a gap with a guess. When a read failed, was cut short, or covered only part of the data, say what is not checked.
+
+## A change the person asks for
+
+Try to do the change yourself first, as `start-here` says under "When the person asks for a change". Show the person what will change, and write after their yes. When you cannot do it, write to the team yourself with `send-message`, and tell the person that you did.
 
 ## Handing a problem to Membrane
 
