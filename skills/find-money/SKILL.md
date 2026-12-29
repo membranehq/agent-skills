@@ -54,31 +54,28 @@ Amazon charges a fee on each unit of clothing a customer returns. When an alert 
 
 Never add up `a-search-terms-losing`. Its alerts hold many search terms that were clicked once or twice, and every ad pays for some of those. Name the campaigns with the most, what the terms of each cost and brought, and the step.
 
-**The ads.** The Amazon Ads Review judges each target of the ads by what it leaves after the product's cost and Amazon's fees. Read it before the two ads checks:
+**The ads.** The Amazon Ads Review judges each target of the ads by what it leaves after the product's cost and Amazon's fees. The action `amazon-ads/read-ads-review` answers what its page shows, worked out at that moment. Take every figure from the answer, and work out none yourself. Read it before the two ads checks:
 
-1. Run `list-data-tables` with `search` set to `ads reviews`. When the table is there and holds no row, and Amazon Ads is connected, the review has not run yet: an earlier conversation may have ended before it was started. Step 4 of "Start free" says how to run what is left. Until a review is there, and when there is no such table, use the two ads checks alone. They compare the cost with the sales, not with the profit, so an ad that passes them can still lose money. Say so.
-2. Run `query-data-table-records` with `params` set to an empty list and this `sql`, with the table's `sqlName` in place of `reviews`:
+1. Run `run-action` with `run-write`, with `key` set to `amazon-ads/read-ads-review` and `input` set to `{}`. It changes nothing, and takes up to a minute. It answers one account, the one with the most ad spend. For each other one in `accounts`, run it again with its `id` as `profile` in `input`. Name each account of `notReviewed` as not checked: its money is not in US dollars.
 
-   `WITH whole AS (SELECT "profileId", "periodFrom", "periodTo", max("builtAt") AS built, string_agg("json", '' ORDER BY "part")::jsonb AS review FROM reviews GROUP BY 1, 2, 3), latest AS (SELECT DISTINCT ON ("profileId") * FROM whole ORDER BY "profileId", built DESC) SELECT review ->> 'company' AS account, "periodFrom", "periodTo", target ->> 'state' AS state, count(*) AS targets, round(sum((target ->> 'cost')::numeric), 2) AS cost, round(sum((target ->> 'sales')::numeric), 2) AS sales, round(sum((target ->> 'contribution')::numeric - (target ->> 'cost')::numeric), 2) AS after_ads FROM latest, jsonb_array_elements(review -> 'targets') AS target GROUP BY 1, 2, 3, 4 ORDER BY 6 DESC`
+   When the workspace has no such action, or the answer is an error, use the two ads checks alone. They compare the cost with the sales, not with the profit, so an ad that passes them can still lose money. Say so. An error that no ads account or no day with final sales is on file means that the ads are not read yet: step 4 of "Start free" says how to run what is left.
 
    The review covers Sponsored Products ads alone. Say that it leaves out Sponsored Brands and Display ads.
 
-3. Read each state:
+2. Read each row of `verdicts` by its `verdict`:
 
-   | State      | What it means                                                                                              |
+   | `verdict`  | What it means                                                                                              |
    | ---------- | ---------------------------------------------------------------------------------------------------------- |
-   | loses      | Costs more than it brings. `after_ads`, what its sales leave after the ads, is below zero                  |
+   | loses      | Costs more than it brings. `afterAds`, what its sales leave after the ads, is below zero                   |
    | own-name   | Ads on searches for the company's own name. Those shoppers may have bought anyway. A question, and no loss |
    | testing    | Too new to judge                                                                                           |
    | on-purpose | A loss the company chose, with its reason                                                                  |
    | cant-tell  | Sold something, and the cost of a product is missing. Not judged                                           |
    | works      | Pays its way                                                                                               |
 
-4. The sum of the ads is `after_ads` of loses, and not its `cost`. Give it with the days of the review: they can end two weeks ago, because the review counts a day only once Amazon has credited all its sales. It replaces the sum of `a-targets-losing`: never give both. When the two ads checks are `unknown` beside a review, the review has judged the ads, and you do not name the two as not checked. Say in one line what the ads on the company's own name cost, and ask what that is worth to them.
-5. When cant-tell holds spend, say how much of the whole it is, and that the review can judge it once it has what each product costs the company. Offer to ask Membrane's team how to hand those costs over, as the `membrane` skill says.
-6. This `sql` names the targets that lose the most, the largest loss first. Name each with its campaign, its cost and its `after_ads`. The step is a question: do these ads have a goal other than making money? If not, lower their spend or stop them.
-
-   `WITH whole AS (SELECT "profileId", "periodTo", "builtAt", string_agg("json", '' ORDER BY "part")::jsonb AS review FROM reviews GROUP BY 1, 2, 3), latest AS (SELECT DISTINCT ON ("profileId") * FROM whole ORDER BY "profileId", "builtAt" DESC) SELECT review ->> 'company' AS account, target ->> 'name' AS target, target ->> 'campaign' AS campaign, round((target ->> 'cost')::numeric, 2) AS cost, round((target ->> 'sales')::numeric, 2) AS sales, round((target ->> 'contribution')::numeric - (target ->> 'cost')::numeric, 2) AS after_ads FROM latest, jsonb_array_elements(review -> 'targets') AS target WHERE target ->> 'state' = 'loses' ORDER BY 6 LIMIT 5`
+3. The sum of the ads is `afterAds` of loses, and not its `adSpend`. Give it with the days, `from` and `to`: they can end two weeks ago, because the review counts a day only once Amazon has credited all its sales. It replaces the sum of `a-targets-losing`: never give both. When the two ads checks are `unknown` beside a review, the review has judged the ads, and you do not name the two as not checked. Say in one line what the ads on the company's own name cost, and ask what that is worth to them.
+4. When cant-tell holds spend, say how much of the `total` it is, and that the review can judge it once it has what each product costs the company. Offer to ask Membrane's team how to hand those costs over, as the `membrane` skill says.
+5. `losing` names the targets that lose the most, the largest loss first. Name each with its campaign, its `adSpend` and its `afterAds`. The step is a question: do these ads have a goal other than making money? If not, lower their spend or stop them.
 
 **Reimbursement claims.** No check covers them. An audit finds them and writes two data tables.
 
@@ -139,12 +136,24 @@ When one of them is missing, does not work, or is not connected to the checks, o
 
 ## Start free
 
-A person without these checks can have them for free, in a workspace of their own. The first two steps are the person's, in Membrane.
+A person without these checks can have them for free, in their own workspace.
 
-1. Call `start-here` with no workspace and read `freeProject`. It holds the `title` and the `url` of the free project. Before you give the link, say what it does: they sign in, name their company and start the project. Then they connect Seller Central, and Amazon Ads when they advertise. Membrane reads their fees, stock, orders, returns and ads into their own workspace, and changes nothing on Amazon. It reads one store of each account. About half of the checks about money, and all that judge ads, count US dollars only. Say so before they sign up when they sell in another country. Say how long the first read takes, from the table in step 4, and how they can have their data deleted, as `start-here` states it. Then give them the `url`. When the answer holds no `freeProject`, the checks need a job: the `membrane` skill says where one starts.
-2. When they say it is started, call `start-here` again for the workspace key. The workspace fills up in the first minutes: `list-screens`, `list-connections` and `list-checks` answer empty lists until then. Read them again, and make no connection while they are empty.
-3. Do "The connections" above. Give them the link of the screen Reimbursements, and that of the screen Amazon Ads Review when they advertise. Ask in the same answer for their yes to step 4. An account is connected when the row of its screen has `bound` set to true and `list-connections` shows it as READY. Amazon Ads can follow later.
-4. Membrane reads Seller Central and judges the account each night. It looks for claims and reads the ads only when somebody starts that. After the person's yes, start all of it now, so that they need not wait. The button Connect Amazon Seller Central starts `amazon-claims-audit` by itself, and Connect Amazon Ads starts `amazon-ads-structure-pull`. Each line of this table is a routine. `amazon-checks` needs what `watch-pull` wrote, and each of the three for the ads needs what the one before it wrote. `amazon-claims-audit` needs none of them. Leave out the first two when any check already says ok or bad, the third when the last audit read something, and the last three when a review of the ads is there:
+1. Take the workspace from `start-here`. Signing in to Membrane gave the person one, and it may still be empty. When the answer names none, give them `homeUrl`: opening it makes one, and Membrane asks there what their business is. Then call `start-here` again.
+
+   Say what starts, and ask for one yes: to the start of the checks, and to their first read as soon as an account is connected. The checks run in their workspace, with no job, no agreement and no charge. The person connects Seller Central, and Amazon Ads when they advertise. Membrane reads their fees, stock, orders, returns and ads into their own workspace, and changes nothing on Amazon. It reads one store of each account. About half of the checks about money, and all that judge ads, count US dollars only: say so when they sell in another country. Say how long the first read takes, from the table in step 4, and how they can have their data deleted, as `start-here` states it.
+
+2. After their yes, start the three deliverables of this table. Run `start-deliverable` with `run-write`, `workspaceId`, and the `offer` and the `deliverableKey` of a row. Wait for each answer before you start the next:
+
+   | `deliverableKey`                     | `offer`                                                                 | What it does                   |
+   | ------------------------------------ | ----------------------------------------------------------------------- | ------------------------------ |
+   | `amazon/amazon-management`           | `offers/amazon-seller-central-management-the-whole-console-run-for-you` | Checks fees, stock and returns |
+   | `amazon/amazon-reimbursement-claims` | `offers/amazon-inventory-inbound`                                       | Looks for what Amazon owes     |
+   | `amazon-ads/amazon-ads-review`       | `offers/amazon-ads`                                                     | Judges the ads                 |
+
+   When a start is refused, its part is not checked. Say what the answer names, and ask Membrane's team, as the `membrane` skill says. When `list-screens`, `list-connections` or `list-checks` answers an empty list after the starts, the workspace still fills up. Read it again, and make no connection while it is empty.
+
+3. Connecting an account already starts a part of the first read, so give no link before the person's yes to that read. When you skipped step 1, say now what it says about the first read, ask for their yes, and wait for it. Then do "The connections" above. Give them the link of the screen Reimbursements, and that of the screen Amazon Ads Review when they advertise. Ask them to say when an account is connected. An account is connected when the row of its screen has `bound` set to true and `list-connections` shows it as READY. Amazon Ads can follow later.
+4. Membrane reads Seller Central and judges the account each night. It looks for claims and reads the ads only when somebody starts that. Run the routines below only after the person's yes to the first read: ask for it when they have not given it in this conversation. Then start all of them, so that the person need not wait. The button Connect Amazon Seller Central starts `amazon-claims-audit` by itself, and Connect Amazon Ads starts `amazon-ads-structure-pull`. Each line of this table is a routine. `amazon-checks` needs what `watch-pull` wrote, and `amazon-ads-reports-pull` needs what `amazon-ads-structure-pull` wrote. `amazon-claims-audit` needs none of them. Leave out the first two when any check already says ok or bad, the third when the last audit read something, and the last two when `amazon-ads/read-ads-review` answers:
 
    | Routine                     | What it does                     | How long                                              |
    | --------------------------- | -------------------------------- | ----------------------------------------------------- |
@@ -153,7 +162,8 @@ A person without these checks can have them for free, in a workspace of their ow
    | `amazon-claims-audit`       | Looks for what Amazon owes       | Half an hour. Only when Seller Central is connected   |
    | `amazon-ads-structure-pull` | Reads the campaigns              | Half an hour. Only when Amazon Ads is connected       |
    | `amazon-ads-reports-pull`   | Reads what the ads cost and sold | An hour or more. Its `input` holds `lookbackDays`: 60 |
-   | `amazon-ads-review`         | Judges the ads                   | A minute                                              |
+
+   No routine judges the ads: the action `amazon-ads/read-ads-review` does it when you run it, from what the last two read.
 
    To run one, get its `id` from `list-routines` with its `key`. Run `run-routine` with `run-write` and that `id`: it answers the `id` of a run at once. When it answers `started` as false, a run is on its way already, and you wait for that one. Then run `get-routine-run` with the `id` of the run, `wait` set to true and `timeout` set to 60, until its status is no longer `running`.
 
@@ -165,7 +175,7 @@ A person without these checks can have them for free, in a workspace of their ow
 
 5. Then read the checks, the claims and the ads as above. When a routine is not there, or its run is refused or fails, its part is not checked. Say what the answer names as missing. When it names nothing and the connection shows as READY, do not send the person to sign in again on a guess: ask Membrane's team, as the `membrane` skill says.
 
-The free project finds the money. The person asks for it back and changes the ads themselves, with your help. When they want Membrane's team to do that for them, follow the `membrane` skill.
+The checks find the money. The person asks for it back and changes the ads themselves, with your help. When they want Membrane's team to do that for them, follow the `membrane` skill.
 
 ## An invoice of a warehouse, a freight company or a carrier
 

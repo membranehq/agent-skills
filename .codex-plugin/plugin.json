@@ -1,6 +1,6 @@
 {
   "name": "membrane",
-  "version": "0.1.16850",
+  "version": "0.1.17012",
   "description": "Membrane runs a company's operations with AI agents and a named human operator. This plugin connects your Membrane workspaces to the chat. It shows what waits on you, answers questions about your business, and helps you answer Membrane's requests.",
   "author": {
     "name": "Membrane",
